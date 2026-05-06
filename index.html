@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Traffic Monitor</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>🚦 Smart Traffic Monitoring System</h1>
+
+<div class="container">
+
+    <div class="video-box">
+        <h2>Live Camera</h2>
+        <img src="/video" width="600">
+    </div>
+
+    <div class="data-box">
+        <h2>Live Data</h2>
+        <p id="vehicle">Vehicles: --</p>
+        <p id="signal">Signal: --</p>
+
+        <h3>Recent Logs</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Vehicles</th>
+                    <th>Density</th>
+                    <th>Signal</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="table-data"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+function loadData() {
+    fetch('/data')
+    .then(res => res.json())
+    .then(data => {
+        let table = "";
+        data.forEach(row => {
+            table += `<tr>
+                <td>${row.id}</td>
+                <td>${row.vehicles}</td>
+                <td>${row.density}</td>
+                <td>${row.signal}</td>
+                <td>${row.time}</td>
+            </tr>`;
+        });
+        document.getElementById("table-data").innerHTML = table;
+    });
+
+    fetch('/live_status')
+    .then(res => res.json())
+    .then(d => {
+        document.getElementById("vehicle").innerText = "Vehicles: " + d.vehicles;
+        document.getElementById("signal").innerText = "Signal: " + d.signal;
+    });
+}
+
+setInterval(loadData, 2000);
+</script>
+
+</body>
+</html>
